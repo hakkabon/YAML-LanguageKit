@@ -1,0 +1,44 @@
+> Metadata
+
+lexical {
+    trivia SPACE = /[ \t]+/;
+    trivia COMMENT = /(?<![^ \t\r\n])#[^\r\n]*/;
+    token NEWLINE = /\r\n|[\r\n]/;
+    token KEY = /[A-Za-z_][A-Za-z0-9_.-]*[ \t]*(?=:)/;
+    token DOUBLE = /"(?:\\[^\r\n]|[^"\\\r\n])*"/;
+    token SINGLE = /'(?:''|[^'\r\n])*'/;
+    token OPEN_DOUBLE = /"(?:\\[^\r\n]|[^"\\\r\n])*\\?/;
+    token OPEN_SINGLE = /'(?:''|[^'\r\n])*/;
+    token NUMBER = /[+-]?(?:[0-9]+(?:\.[0-9]+)?)(?:[eE][+-]?[0-9]+)?/;
+    keyword TRUE = "true";
+    keyword FALSE = "false";
+    keyword NULL = "null";
+    symbol COLON = ":";
+    symbol COMMA = ",";
+    symbol LBRACKET = "[";
+    symbol RBRACKET = "]";
+    symbol LBRACE = "{";
+    symbol RBRACE = "}";
+    token PLAIN = /(?:[^ \t\r\n,\[\]{}:'"#]|:(?![ \t\r\n]|$))(?:[^ \t\r\n,\[\]{}:#]|[ \t]+(?=[^ \t\r\n#,\[\]{}:])|(?<=[^ \t\r\n])#|:(?![ \t\r\n]|$))*/;
+}
+
+Metadata ::= Lines;
+Lines ::= NEWLINE Lines | Row Lines | ε;
+Row ::= Key COLON Value NEWLINE;
+Key ::= KEY | DOUBLE | SINGLE;
+Value ::= Scalar PlainTail | List | FlowMap | ε;
+PlainTail ::= COMMA Scalar PlainTail | ε;
+Scalar ::= DOUBLE | SINGLE | NUMBER | TRUE | FALSE | NULL | PLAIN;
+List ::= LBRACKET Padding Items RBRACKET;
+Items ::= Inline Padding More | ε;
+Inline ::= Scalar | List | FlowMap;
+More ::= COMMA Padding AfterComma | ε;
+AfterComma ::= Inline Padding More | ε;
+Padding ::= NEWLINE Padding | ε;
+
+FlowMap ::= LBRACE Padding Pairs RBRACE;
+Pairs ::= Pair Padding MorePairs | ε;
+Pair ::= Key COLON OptionalValue;
+OptionalValue ::= Inline | ε;
+MorePairs ::= COMMA Padding AfterPair | ε;
+AfterPair ::= Pair Padding MorePairs | ε;
