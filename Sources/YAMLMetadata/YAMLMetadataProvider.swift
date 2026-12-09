@@ -33,7 +33,11 @@ public actor YAMLMetadataSession: LanguageToolingSession {
 
     public init() {
         do {
-            let url = Bundle.module.url(forResource: "YAMLMetadata", withExtension: "grammar")!
+            // SwiftPM builds use a command-line resource layout. Installed Apple apps
+            // carry package bundles in their resource directory instead.
+            let packaged = Bundle.main.resourceURL?.appendingPathComponent("YAML-LanguageKit_YAMLMetadata.bundle")
+            let resources = packaged.flatMap(Bundle.init(url:)) ?? Bundle.module
+            let url = resources.url(forResource: "YAMLMetadata", withExtension: "grammar")!
             let source = try String(contentsOf: url, encoding: .utf8)
             let reader = GrammarParser(grammar: source, reportsDiagnostics: false)
             let syntax = reader.parse()
